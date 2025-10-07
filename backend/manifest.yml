@@ -1,0 +1,148 @@
+name: MartianHarvest
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - name: email
+        type: email
+      - name: role
+        type: choice
+        options:
+          values: [Colonist, Administrator]
+        default: Colonist
+    policies:
+      create:
+        - access: admin
+      signup:
+        - access: public
+      read:
+        - access: restricted
+          allow: User
+          condition: self
+        - access: admin
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+        - access: admin
+      delete:
+        - access: admin
+
+  Pig:
+    properties:
+      - name: name
+        type: string
+      - name: status
+        type: choice
+        options:
+          values: [Young, Adult, Sold]
+        default: Young
+      - name: photo
+        type: image
+        options:
+          sizes:
+            thumbnail:
+              width: 200
+              height: 200
+    belongsTo:
+      - name: owner
+        entity: User
+    policies:
+      create:
+        - access: restricted
+          allow: User
+      read:
+        - access: public
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: restricted
+          allow: User
+          condition: self
+
+  FoodProduct:
+    properties:
+      - name: name
+        type: string
+      - name: description
+        type: text
+      - name: price
+        type: money
+        options:
+          currency: 'USD'
+      - name: category
+        type: choice
+        options:
+          values: [Pork, Vegetable, Processed]
+        default: Pork
+      - name: image
+        type: image
+        options:
+          sizes:
+            thumbnail:
+              width: 300
+              height: 300
+    belongsTo:
+      - name: seller
+        entity: User
+    policies:
+      create:
+        - access: restricted
+          allow: User
+      read:
+        - access: public
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: restricted
+          allow: User
+          condition: self
+
+  MarketOrder:
+    properties:
+      - name: quantity
+        type: number
+      - name: totalPrice
+        type: money
+        options:
+          currency: 'USD'
+      - name: status
+        type: choice
+        options:
+          values: [Pending, Completed, Canceled]
+        default: Pending
+    belongsTo:
+      - name: buyer
+        entity: User
+      - name: product
+        entity: FoodProduct
+    policies:
+      create:
+        - access: restricted
+          allow: User
+      read:
+        - access: restricted
+          allow: User
+          condition: self
+        - access: admin
+      update:
+        - access: restricted
+          allow: User
+          condition: self
+      delete:
+        - access: admin
+
+
+# Health check endpoint for connection testing
+endpoints:
+  health:
+    path: /api/health
+    method: GET
+    policies: []
+    handler: healthCheck
